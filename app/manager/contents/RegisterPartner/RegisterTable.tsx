@@ -27,6 +27,7 @@ interface RegisterTableProps {
   checkPermissionForPartner?: (permissionCode: string, partnerId: number) => boolean;
   onApprovePartner: (partnerId: number) => void;
   onRejectPartner: (partnerId: number) => void;
+  onRejectPartnerSpam: (partnerId: number) => void;
   onViewPartner: (partner: PendingPartner) => void;
   onAssignStaff: (partner: PendingPartner) => void;
   onPageChange: (page: number) => void;
@@ -43,6 +44,7 @@ export const RegisterTable = ({
   checkPermissionForPartner,
   onApprovePartner,
   onRejectPartner,
+  onRejectPartnerSpam,
   onViewPartner,
   onAssignStaff,
   onPageChange,
@@ -240,16 +242,28 @@ export const RegisterTable = ({
                                 )}
 
                                 {checkPermissionForPartner?.('PARTNER_REJECT', partner.partnerId) && (
-                                  <button
-                                    onClick={() => {
-                                      onRejectPartner(partner.partnerId);
-                                      setOpenDropdownId(null);
-                                    }}
-                                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-300 transition hover:bg-red-500/20 hover:text-red-200"
-                                  >
-                                    <XCircle size={16} />
-                                    Từ chối
-                                  </button>
+                                  <>
+                                    <button
+                                      onClick={() => {
+                                        onRejectPartner(partner.partnerId);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-orange-300 transition hover:bg-orange-500/20 hover:text-orange-200"
+                                    >
+                                      <XCircle size={16} />
+                                      Từ chối tạm thời
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        onRejectPartnerSpam(partner.partnerId);
+                                        setOpenDropdownId(null);
+                                      }}
+                                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-red-300 transition hover:bg-red-500/20 hover:text-red-200"
+                                    >
+                                      <XCircle size={16} />
+                                      Từ chối khỏi hệ thống
+                                    </button>
+                                  </>
                                 )}
                               </>
                             )}

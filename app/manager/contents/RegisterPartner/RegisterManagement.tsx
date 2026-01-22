@@ -9,6 +9,7 @@ import {
   useApprovePartner,
   useRejectPartner
 } from '@/apis/manager.register';
+import { useRejectPartnerSpam } from '@/apis/manager.contract.api';
 import type {
   PendingPartner,
   GetPendingPartnersParams
@@ -42,8 +43,10 @@ export const RegisterManagement = () => {
   const [showPartnerModal, setShowPartnerModal] = useState(false);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
+  const [showRejectSpamModal, setShowRejectSpamModal] = useState(false);
   const [partnerToApprove, setPartnerToApprove] = useState<PendingPartner | null>(null);
   const [partnerToReject, setPartnerToReject] = useState<PendingPartner | null>(null);
+  const [partnerToRejectSpam, setPartnerToRejectSpam] = useState<PendingPartner | null>(null);
   const [showAssignStaffModal, setShowAssignStaffModal] = useState(false);
   const [partnerToAssign, setPartnerToAssign] = useState<PendingPartner | null>(null);
 
@@ -65,6 +68,7 @@ export const RegisterManagement = () => {
 
   const approvePartnerMutation = useApprovePartner();
   const rejectPartnerMutation = useRejectPartner();
+  const rejectPartnerSpamMutation = useRejectPartnerSpam();
   const assignStaffMutation = useAssignPartnerToStaff();
 
   // Extract data
@@ -113,6 +117,14 @@ export const RegisterManagement = () => {
     }
   };
 
+  const handleRejectPartnerSpam = (partnerId: number) => {
+    const partner = partners.find(p => p.partnerId === partnerId);
+    if (partner) {
+      setPartnerToRejectSpam(partner);
+      setShowRejectSpamModal(true);
+    }
+  };
+
   const handleConfirmApprove = async () => {
     if (!partnerToApprove) return;
 
@@ -144,7 +156,63 @@ export const RegisterManagement = () => {
       setPartnerToReject(null);
       refetchPartners();
     } catch (error: any) {
-      showToast(error?.message || 'Không thể từ chối đối tác', undefined, 'error');
+      // Extract specific error message from errors object if available
+      let errorMessage = 'Không thể từ chối đối tác';
+      
+      if (error?.errors) {
+        // Get the first error message from errors object
+        const errorValues = Object.values(error.errors);
+        if (errorValues.length > 0) {
+          const firstError = errorValues[0];
+          // Check if error value has a msg property (validation error format)
+          if (firstError && typeof firstError === 'object' && 'msg' in firstError) {
+            errorMessage = String(firstError.msg);
+          } else {
+            errorMessage = String(firstError);
+          }
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      showToast(errorMessage, undefined, 'error');
+    }
+  };
+
+  const handleConfirmRejectSpam = async (rejectionReason: string) => {
+    if (!partnerToRejectSpam) return;
+
+    try {
+      await rejectPartnerSpamMutation.mutateAsync({
+        partnerId: partnerToRejectSpam.partnerId,
+        data: { rejectionReason },
+        accessToken: accessToken || ''
+      });
+      showToast('Đối tác đã bị từ chối và khóa khỏi hệ thống', undefined, 'success');
+      setShowRejectSpamModal(false);
+      setPartnerToRejectSpam(null);
+      refetchPartners();
+    } catch (error: any) {
+      // Extract specific error message from errors object if available
+      let errorMessage = 'Không thể từ chối đối tác';
+      
+      if (error?.errors) {
+        // Get the first error message from errors object
+        const errorValues = Object.values(error.errors);
+        if (errorValues.length > 0) {
+          const firstError = errorValues[0];
+          // Check if error value has a msg property (validation error format)
+          if (firstError && typeof firstError === 'object' && 'msg' in firstError) {
+            errorMessage = String(firstError.msg);
+          } else {
+            errorMessage = String(firstError);
+          }
+        }
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      showToast(errorMessage, undefined, 'error');
     }
   };
 
@@ -167,6 +235,10 @@ export const RegisterManagement = () => {
 
   const handleRejectPartnerWrapper = (partnerId: number) => {
     handleRejectPartner(partnerId);
+  };
+
+  const handleRejectPartnerSpamWrapper = (partnerId: number) => {
+    handleRejectPartnerSpam(partnerId);
   };
 
   const handleAssignStaff = (partner: PendingPartner) => {
@@ -240,6 +312,7 @@ export const RegisterManagement = () => {
             checkPermissionForPartner={checkPermissionForPartner}
             onApprovePartner={handleApprovePartnerWrapper}
             onRejectPartner={handleRejectPartnerWrapper}
+            onRejectPartnerSpam={handleRejectPartnerSpamWrapper}
             onViewPartner={handleViewPartnerWrapper}
             onAssignStaff={handleAssignStaff}
             onPageChange={handlePageChange}
@@ -278,11 +351,24 @@ export const RegisterManagement = () => {
       {showRejectModal && partnerToReject && (
         <RejectConfirmModal
           partner={partnerToReject}
+          title="Xác nhận từ chối tạm thời"
           onClose={() => {
             setShowRejectModal(false);
             setPartnerToReject(null);
           }}
           onConfirm={handleConfirmReject}
+        />
+      )}
+
+      {showRejectSpamModal && partnerToRejectSpam && (
+        <RejectConfirmModal
+          partner={partnerToRejectSpam}
+          title="Xác nhận từ chối khỏi hệ thống (SPAM)"
+          onClose={() => {
+            setShowRejectSpamModal(false);
+            setPartnerToRejectSpam(null);
+          }}
+          onConfirm={handleConfirmRejectSpam}
         />
       )}
 

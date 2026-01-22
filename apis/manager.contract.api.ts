@@ -245,6 +245,32 @@ export interface GenerateUploadSasResponse {
   result: GenerateUploadSasResult;
 }
 
+export interface RejectPartnerRequest {
+  rejectionReason: string;
+}
+
+export interface RejectPartnerResult {
+  partnerId: number;
+  partnerName: string;
+  taxCode: string;
+  status: string;
+  rejectionReason: string;
+  rejectedAt: string;
+  rejectedBy: number;
+  managerName: string;
+  userId: number;
+  fullname: string;
+  email: string;
+  phone: string;
+  isActive: boolean;
+  emailConfirmed: boolean;
+}
+
+export interface RejectPartnerResponse {
+  message: string;
+  result: RejectPartnerResult;
+}
+
 export interface SignTemReq {
   id: number;
   body: {
@@ -661,6 +687,70 @@ class ManagerContractService {
       throw error;
     }
   }
+
+  async rejectPartner(
+    partnerId: number,
+    data: RejectPartnerRequest,
+    accessToken: string
+  ): Promise<RejectPartnerResponse> {
+    try {
+      const url = `${this.baseURL}/partners/${partnerId}/reject`;
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw result as ManagerApiError;
+      }
+      return result;
+    } catch (error: any) {
+      if (error.name === "TypeError") {
+        throw {
+          message:
+            "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.",
+        } as ManagerApiError;
+      }
+      throw error;
+    }
+  }
+
+  async rejectPartnerSpam(
+    partnerId: number,
+    data: RejectPartnerRequest,
+    accessToken: string
+  ): Promise<RejectPartnerResponse> {
+    try {
+      const url = `${this.baseURL}/partners/${partnerId}/reject-spam`;
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(data),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw result as ManagerApiError;
+      }
+      return result;
+    } catch (error: any) {
+      if (error.name === "TypeError") {
+        throw {
+          message:
+            "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.",
+        } as ManagerApiError;
+      }
+      throw error;
+    }
+  }
 }
 
 export const managerContractService = new ManagerContractService();
@@ -799,6 +889,44 @@ export const useGenerateUploadSas = () => {
     onSuccess: (res) => {
       // Optionally invalidate related queries if needed (contracts list or details)
       queryClient.invalidateQueries({ queryKey: ["manager-contracts"] });
+    },
+  });
+};
+
+export const useRejectPartner = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      partnerId,
+      data,
+      accessToken,
+    }: {
+      partnerId: number;
+      data: RejectPartnerRequest;
+      accessToken: string;
+    }) => managerContractService.rejectPartner(partnerId, data, accessToken),
+    onSuccess: () => {
+      // Invalidate partners list after rejecting
+      queryClient.invalidateQueries({ queryKey: ["manager-partners-without-contracts"] });
+    },
+  });
+};
+
+export const useRejectPartnerSpam = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      partnerId,
+      data,
+      accessToken,
+    }: {
+      partnerId: number;
+      data: RejectPartnerRequest;
+      accessToken: string;
+    }) => managerContractService.rejectPartnerSpam(partnerId, data, accessToken),
+    onSuccess: () => {
+      // Invalidate partners list after rejecting spam
+      queryClient.invalidateQueries({ queryKey: ["manager-partners-without-contracts"] });
     },
   });
 };

@@ -71,7 +71,8 @@ export const PartnerDetailModal = ({ partner, onClose }: PartnerDetailModalProps
             Chi tiết đối tác
           </h3>
           <button 
-            onClick={onClose} 
+            onClick={onClose}
+            title="Đóng"
             className="font-body rounded-full border border-white/10 bg-white/5 p-2 text-gray-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
           >
             <X size={24} />
@@ -318,7 +319,8 @@ export const ApproveConfirmModal = ({ partner, onClose, onConfirm }: ApproveConf
       <div className="mb-6 flex items-center justify-between">
         <h3 className="font-heading text-xl font-semibold text-white">Xác nhận duyệt đối tác</h3>
         <button 
-          onClick={onClose} 
+          onClick={onClose}
+          title="Đóng"
           className="font-body rounded-full border border-white/10 bg-white/5 p-2 text-gray-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
         >
           <X size={24} />
@@ -362,9 +364,10 @@ interface RejectConfirmModalProps {
   partner: PendingPartner;
   onClose: () => void;
   onConfirm: (rejectionReason: string) => void;
+  title?: string;
 }
 
-export const RejectConfirmModal = ({ partner, onClose, onConfirm }: RejectConfirmModalProps) => {
+export const RejectConfirmModal = ({ partner, onClose, onConfirm, title = "Xác nhận từ chối đối tác" }: RejectConfirmModalProps) => {
   const [rejectionReason, setRejectionReason] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -384,9 +387,10 @@ export const RejectConfirmModal = ({ partner, onClose, onConfirm }: RejectConfir
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6 flex items-center justify-between">
-          <h3 className="font-heading text-xl短 font-semibold text-white">Xác nhận từ chối đối tác</h3>
+          <h3 className="font-heading text-xl font-semibold text-white">{title}</h3>
           <button 
-            onClick={onClose} 
+            onClick={onClose}
+            title="Đóng"
             className="font-body rounded-full border border-white/10 bg-white/5 p-2 text-gray-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
           >
             <X size={24} />
