@@ -457,7 +457,7 @@ const ContractManagement = () => {
                               <span className="hidden xl:inline">HĐ đã ký</span>
                             </button>
                           )}
-                          {contract.status === "draft" && checkPermissionForPartner('CONTRACT_SEND', contract.partnerId) && (
+                          {contract.status === "draft" && checkPermissionForPartner('CONTRACT_SEND_PDF', contract.partnerId) && (
                             <button
                               onClick={() =>
                                 handleOpenSendModal(contract.contractId)
