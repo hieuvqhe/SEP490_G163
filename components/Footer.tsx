@@ -17,9 +17,7 @@ const Footer = () => {
             TicketXpress
           </h1>
           <p className="mt-6 text-sm">
-            Lorem Ipsum has been the industries standard dummy text ever since
-            the 1500s, when an unknown printer took a galley of type and
-            scrambled it to make a type specimen book.
+            TicketXpress is your go-to platform for seamless ticket booking
           </p>
         </div>
         <div className="flex-1 flex items-start md:justify-end gap-20 md:gap-40">
@@ -49,8 +47,8 @@ const Footer = () => {
           </div>
         </div>
       </div>
-      <p className="pt-4 text-center text-sm pb-5">
-        Copyright {new Date().getFullYear()} © PreBuiltUI. All Right Reserved.
+      <p className="text-center text-sm mt-6 pb-4">
+        &copy; 2026 TicketXpress. All rights reserved.
       </p>
     </footer>
   );

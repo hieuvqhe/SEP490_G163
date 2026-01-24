@@ -468,7 +468,22 @@ const ContractManagement = () => {
                               <span className="hidden xl:inline">Gửi HĐ</span>
                             </button>
                           )}
-                          {contract.status === "pending" && checkPermissionForPartner('CONTRACT_ACTIVATE', contract.partnerId) && (
+                          {role === "ManagerStaff" && 
+                           contract.status === "pending" && 
+                           checkPermissionForPartner('CONTRACT_SIGN_TEMPORARY', contract.partnerId) && (
+                            <button
+                              onClick={() =>
+                                handleActivateContract(contract.contractId)
+                              }
+                              className="flex items-center justify-center gap-1.5 rounded-lg bg-yellow-500/20 px-2.5 py-1.5 font-medium text-yellow-200 transition hover:bg-yellow-500/30 whitespace-nowrap"
+                            >
+                              <Lock size={13} />
+                              <span className="hidden xl:inline">
+                                Ký tạm
+                              </span>
+                            </button>
+                          )}
+                          {contract.status === "pending" && role !== "ManagerStaff" && checkPermissionForPartner('CONTRACT_ACTIVATE', contract.partnerId) && (
                             <button
                               onClick={() =>
                                 handleActivateContract(contract.contractId)
