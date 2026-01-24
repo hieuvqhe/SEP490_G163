@@ -131,18 +131,18 @@ const MovieDetail = ({ movie }: MovieProp) => {
     }).drive();
   }, []);
 
-  // Tự động mở hướng dẫn khi mới vào trang
-  useEffect(() => {
-    const hasSeenTour = localStorage.getItem(`movie-detail-tour-${movie.movieId}`);
-    if (!hasSeenTour) {
-      // Delay một chút để đảm bảo trang đã load xong
-      const timer = setTimeout(() => {
-        handleStartGuide();
-        localStorage.setItem(`movie-detail-tour-${movie.movieId}`, "true");
-      }, 800);
-      return () => clearTimeout(timer);
-    }
-  }, [movie.movieId, handleStartGuide]);
+  // Tự động mở hướng dẫn khi mới vào trang - ĐÃ TẮT
+  // useEffect(() => {
+  //   const hasSeenTour = localStorage.getItem(`movie-detail-tour-${movie.movieId}`);
+  //   if (!hasSeenTour) {
+  //     // Delay một chút để đảm bảo trang đã load xong
+  //     const timer = setTimeout(() => {
+  //       handleStartGuide();
+  //       localStorage.setItem(`movie-detail-tour-${movie.movieId}`, "true");
+  //     }, 800);
+  //     return () => clearTimeout(timer);
+  //   }
+  // }, [movie.movieId, handleStartGuide]);
 
   return (
     <div className="relative min-h-screen w-full bg-black">
